@@ -188,7 +188,7 @@ class WorkerPanel:
         self.btn_auto.pack(side="left", padx=(10, 0))
         self._refresh_autostart_label()
 
-        tk.Label(bot, text="v1.0.1", bg=C_BG, fg="#4b4b5a",
+        tk.Label(bot, text="v1.0.2", bg=C_BG, fg="#4b4b5a",
                  font=("Consolas", 8)).pack(side="right")
 
     # ─── 开机自启 ──────────────────────────────────────
@@ -345,7 +345,9 @@ class WorkerPanel:
                 tid = task.get("tid", "")
                 cmd = task.get("cmd", "")
                 self.task_count += 1
-                self.log_line("收到任务 #%d: %s" % (self.task_count, cmd), "warn")
+                # 长命令（尤其 EncodedCommand 的 base64）会刷屏，截断显示
+                shown = cmd if len(cmd) <= 160 else (cmd[:160] + " ... (共%d字符)" % len(cmd))
+                self.log_line("收到任务 #%d: %s" % (self.task_count, shown), "warn")
 
                 # 关键：命令放到独立线程执行，绝不阻塞 poll 循环。
                 # 否则长命令（如启动常驻服务）会占住心跳，节点被判离线。
